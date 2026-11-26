@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "loader": {
+    "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/susfs_insmod",
+    "size": 33088,
+    "sha256": "16a722d2158ff629e9e3d6d056e8333f15971410965ce5894216ed80dbfa44a4"
+  },
+  "variants": [
+    {
+      "id": "stable",
+      "source": {
+        "repository": "inforcqb/susfs4ksu-lkm",
+        "license": "GPL-2.0-only",
+        "ref": "ba5c6d00977719f43cc827d362374a192c0e5c1a",
+        "version": "2.3.0-gki"
+      },
+      "modules": [
+        {
+          "kmi": "android12-5.10",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/stable/susfs_guard_lkm-android12-5.10.ko",
+          "size": 708552,
+          "sha256": "c8785b58cb12dda0559058dbbcab8befb5e7711a72c6f634d1ef71f2fe583eac"
+        },
+        {
+          "kmi": "android13-5.10",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/stable/susfs_guard_lkm-android13-5.10.ko",
+          "size": 691080,
+          "sha256": "fad9b2ce8353b02b2bb2461916fe4a483d382301c4361f63ab1004baa1fccdea"
+        },
+        {
+          "kmi": "android13-5.15",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/stable/susfs_guard_lkm-android13-5.15.ko",
+          "size": 712848,
+          "sha256": "ebda73d72c06b06e47cfebc2eff42aed822d26f81608eed0fd0224228cabe7b4"
+        },
+        {
+          "kmi": "android14-5.15",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/stable/susfs_guard_lkm-android14-5.15.ko",
+          "size": 940840,
+          "sha256": "c865152a098816033900bc77144b9aa0619fbe13aeb832089dbbd46a223dbc1b"
+        },
+        {
+          "kmi": "android14-6.1",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/stable/susfs_guard_lkm-android14-6.1.ko",
+          "size": 732664,
+          "sha256": "c935e7c937e5056385b90f45802f386d412f4f636ab1ea0435a1e80a0711a5c6"
+        },
+        {
+          "kmi": "android15-6.6",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/stable/susfs_guard_lkm-android15-6.6.ko",
+          "size": 520832,
+          "sha256": "b57167d365627e7b8db8baf943e85a3dd6a70ac0c4d7ba505ba3e963e15379f1"
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "source": {
+        "repository": "inforcqb/susfs4ksu-lkm",
+        "license": "GPL-2.0-only",
+        "ref": "9b271128dbdc50da85cfd20880db1596268fc21a",
+        "version": "2.3.0-gki"
+      },
+      "modules": [
+        {
+          "kmi": "android12-5.10",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/preview/susfs_guard_lkm-android12-5.10.ko",
+          "size": 595112,
+          "sha256": "284d1987f571353eeba6cc83b41ac44cd16ef83f48609da707ec212b47a7dd7e"
+        },
+        {
+          "kmi": "android13-5.10",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/preview/susfs_guard_lkm-android13-5.10.ko",
+          "size": 598592,
+          "sha256": "295dfa3ef32872d402ae861130586546655c1cd18c4fca0c923c640c244bc2cb"
+        },
+        {
+          "kmi": "android13-5.15",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/preview/susfs_guard_lkm-android13-5.15.ko",
+          "size": 741640,
+          "sha256": "1b75a621807bef38d36adcd862e3c64ed8d259adea55728ce464a572fa6651c6"
+        },
+        {
+          "kmi": "android14-5.15",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/preview/susfs_guard_lkm-android14-5.15.ko",
+          "size": 965072,
+          "sha256": "24b32407b61f56ca26870b02b0260123b17b410b0d503abf14efd16167de1597"
+        },
+        {
+          "kmi": "android14-6.1",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/preview/susfs_guard_lkm-android14-6.1.ko",
+          "size": 661688,
+          "sha256": "c738dd64f3ffbceda2c4613fbb0d19a72d85afb53460cb7e1b746469d5e0bdd3"
+        },
+        {
+          "kmi": "android15-6.6",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/preview/susfs_guard_lkm-android15-6.6.ko",
+          "size": 458456,
+          "sha256": "5e259d483de160e04f6a88ffa6e402075ffe322c3ab75b94b2c07c157e081cf2"
+        },
+        {
+          "kmi": "android16-6.12",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/preview/susfs_guard_lkm-android16-6.12.ko",
+          "size": 517472,
+          "sha256": "c76a8fe55d9d02123b6f5600c65f1819185023d912f5fa45963d355cd6b0afcd"
+        },
+        {
+          "kmi": "android17-6.18",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/preview/susfs_guard_lkm-android17-6.18.ko",
+          "size": 485392,
+          "sha256": "622ac323933855a8387da62fff495ee6d6a38b7c450a8bb6c0638598177af9ad"
+        }
+      ]
+    },
+    {
+      "id": "legacy",
+      "source": {
+        "repository": "inforcqb/susfs4ksu-lkm",
+        "license": "GPL-2.0-only",
+        "ref": "0b197bfd3d3402ee108e19c66ed3293d9d14481a",
+        "version": null
+      },
+      "modules": [
+        {
+          "kmi": "android12-5.10",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/legacy/susfs_guard_lkm-android12-5.10.ko",
+          "size": 430800,
+          "sha256": "2c1f0d53b92f49a998654f9c9286310e41617fd0d669546ff5f4cac2ddc1f8e5"
+        },
+        {
+          "kmi": "android13-5.10",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/legacy/susfs_guard_lkm-android13-5.10.ko",
+          "size": 434688,
+          "sha256": "a429e31d2cc055766a1c5d10bc8d3eb2b662668cd481eaf87e62894127b98a4b"
+        },
+        {
+          "kmi": "android13-5.15",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/legacy/susfs_guard_lkm-android13-5.15.ko",
+          "size": 444656,
+          "sha256": "b5e4348937548a214584ea5413fb43c96849dbe8c808c8a29148e3a3de8ee0d4"
+        },
+        {
+          "kmi": "android14-5.15",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/legacy/susfs_guard_lkm-android14-5.15.ko",
+          "size": 584736,
+          "sha256": "90033b4f4495473a7cca7d051858e729bada5485a1dab8ad73a77106b1f312f5"
+        },
+        {
+          "kmi": "android14-6.1",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/legacy/susfs_guard_lkm-android14-6.1.ko",
+          "size": 476400,
+          "sha256": "bd83e9bb85386b95291d407c59cd53ba58416cd7d28614b135b5d3d2c3c3b1f7"
+        },
+        {
+          "kmi": "android15-6.6",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/legacy/susfs_guard_lkm-android15-6.6.ko",
+          "size": 343456,
+          "sha256": "57f41ceab314d062c257ed041e4459870bf88949876551d63aefe7d92bbf1601"
+        }
+      ]
+    },
+    {
+      "id": "samsung",
+      "source": {
+        "repository": "inforcqb/susfs4ksu-lkm",
+        "license": "GPL-2.0-only",
+        "ref": "ba5c6d00977719f43cc827d362374a192c0e5c1a",
+        "version": "2.3.0-gki"
+      },
+      "modules": [
+        {
+          "kmi": "android12-5.10",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/samsung/susfs_guard_lkm-android12-5.10.ko",
+          "size": 711368,
+          "sha256": "41ff186ed1c4799373f2b157267fd3564de377cb058a8e97926896f0c742b5e1"
+        },
+        {
+          "kmi": "android13-5.10",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/samsung/susfs_guard_lkm-android13-5.10.ko",
+          "size": 692400,
+          "sha256": "8559dc4f37fbb9e6512d3a868af5e0bfb1ec52a51b8ef31ca260c3e513efc674"
+        },
+        {
+          "kmi": "android13-5.15",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/samsung/susfs_guard_lkm-android13-5.15.ko",
+          "size": 714568,
+          "sha256": "4e63f70bd674855a7bb93d4da929185d271b98776e80a3647f530a870dabc535"
+        },
+        {
+          "kmi": "android14-5.15",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/samsung/susfs_guard_lkm-android14-5.15.ko",
+          "size": 937576,
+          "sha256": "810d83c7cc3c20161b353e857a7fb07b24ec8a92b47b86a568da41f2b459ac0c"
+        },
+        {
+          "kmi": "android14-6.1",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/samsung/susfs_guard_lkm-android14-6.1.ko",
+          "size": 735184,
+          "sha256": "d427a3ead7324835cfa778da067ed8a831692ef47f69d12e1c5c563ae2025f2b"
+        },
+        {
+          "kmi": "android15-6.6",
+          "url": "https://raw.githubusercontent.com/rushiranpise/Root-My-Galaxy-Payloads/main/susfs/samsung/susfs_guard_lkm-android15-6.6.ko",
+          "size": 523064,
+          "sha256": "4974920cbac361aa0f0caa04f2b16431496b0b59f9f1b04c375082065358bdd1"
+        }
+      ]
+    }
+  ]
+}
