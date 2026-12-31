@@ -8,6 +8,7 @@ between KMIs.
 
 | File | Target | KMI | Purpose |
 | --- | --- | --- | --- |
+| `SM-X820` (`X820XXSBEZK3`, `gts10pwifi`, SukiSU Nova 3.0.0, device-tested) | `android14-6.1` (`6.1.162-android14-11-abX820XXSBEZK3`) | SukiSU Nova late-load pair with no `--ephemeral` flag and manager package `com.sukisu.nova` baked in; embedded `.ko` must be the paired Nova KDP build below. Rebuild steps are in [SukiSU Nova 3.0.0](#sukisu-nova-30) |
 | `android15-6.6_kernelsu-s25u-kdp.ko` | `SM-S938N`, `S938NKSUACZF1` | `android15-6.6` | Standalone reference module from the previously deployed S25U build |
 | `ksud-s25u-kdp` | `SM-S938N`, `S938NKSUACZF1` | `android15-6.6` | Late-load binary embedding the 6.6 module |
 | `android15-6.6_kernelsu-A566EXXSCCZG6-kdp.ko` | `SM-A566E`, `A566EXXSCCZG6` | `android15-6.6` | Exact A56 module with target `vermagic`, audited for manual relocation; live text patching disabled for Exynos EL2 |
@@ -385,3 +386,52 @@ Copy the stripped KO to
 `userspace/ksud/bin/aarch64/android12-5.10_kernelsu.ko`, force `ksud` to
 recompile after the asset changes, and publish the KO and late-load binary as
 one versioned pair.
+
+## SukiSU Nova 3.0.0
+
+`kernelsu/ksud-gts10pwifi-X820XXSBEZK3-nova-kdp` and
+`kernelsu/android14-6.1_kernelsu-gts10pwifi-X820XXSBEZK3-nova-kdp.ko` form one
+matched, device-tested pair for SukiSU Nova (`com.sukisu.nova`) manager builds
+`3.0.0 (uapi: 6)`. They are published together with
+`kernelsu/patches/SukiSU-Nova-v3.0.0-samsung-kdp-rkp-defex.patch`, and must not
+be mixed with KernelSU v3.2.5 or KernelSU-Next artifacts.
+
+- Module vermagic: `6.1.162-android14-11-abX820XXSBEZK3 SMP preempt mod_unload modversions aarch64`
+- Module size: 681280 bytes
+- Module SHA-256: `29ac8eda65e430fcf14aaa1493c1f8779122426dfd2f88dda3cb7372343de485`
+- `ksud` size: 6373328 bytes
+- `ksud` SHA-256: `4ba5d04cc79695901df6f5e09ec850f075d7a8fa7dcb48dad48b36bf6110fc25`
+- Patch SHA-256: `b7eb4bf241d2df98375fafe8180370bf7ca6678b5f7ecf3dcc592f58d89d1b10`
+
+The patch is based on the SukiSU Nova `v3.0.0` tag and ports the repository's
+Samsung KDP/RKP/DEFEX late-load support (including `stage_daemon_from` into
+`/data/adb/ksud`, which consumes `/data/local/tmp/.ksud-stage`). It carries no
+`--ephemeral` flag; load it with `late-load --allow-shell --package-name com.sukisu.nova`
+from a global mount namespace so Nova's built-in Zygisk bootstrap runs in the
+normal mount namespace.
+
+Rebuild from a clean SukiSU Nova `v3.0.0` checkout:
+
+1. Apply `kernelsu/patches/SukiSU-Nova-v3.0.0-samsung-kdp-rkp-defex.patch` with
+   `git apply` at the repository root.
+2. In `ghcr.io/ylarod/ddk-min:android14-6.1-20260313` (or the matching Android
+   14 `android14-6.1` DDK), set `UTS_RELEASE` / `kernel.release` to
+   `6.1.162-android14-11-abX820XXSBEZK3` and run:
+
+   ```bash
+   cd kernel
+   make KDIR=/opt/ddk/kdir/android14-6.1 CONFIG_KSU=m \
+     CONFIG_KSU_SAMSUNG_KDP=y CONFIG_KSU_SAMSUNG_RKP=y \
+     CONFIG_KSU_SAMSUNG_DEFEX=y CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT=y \
+     CC=clang -j$(nproc)
+   llvm-strip -d kernelsu.ko
+   cd ..
+   cp kernel/kernelsu.ko userspace/ksud/bin/aarch64/android14-6.1_kernelsu.ko
+   ```
+
+   Verify `modinfo -F vermagic` matches the target release and `check_symbol`
+   passes.
+3. Build `ksud` with Android NDK r27c for `aarch64-linux-android` (Rust linker
+   `aarch64-linux-android30-clang`, page size `16384`), using the standard
+   `cargo build --release --target aarch64-linux-android -p ksud` with
+   `LIBCLANG_PATH` pointing to the host LLVM lib directory.
