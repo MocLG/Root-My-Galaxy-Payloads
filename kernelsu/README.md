@@ -435,3 +435,58 @@ Rebuild from a clean SukiSU Nova `v3.0.0` checkout:
    `aarch64-linux-android30-clang`, page size `16384`), using the standard
    `cargo build --release --target aarch64-linux-android -p ksud` with
    `LIBCLANG_PATH` pointing to the host LLVM lib directory.
+
+## KernelSU-Next 3.4.2
+
+`kernelsu/ksud-gts10pwifi-X820XXSBEZK3-next-kdp` and
+`kernelsu/android14-6.1_kernelsu-gts10pwifi-X820XXSBEZK3-next-kdp.ko` form one
+matched pair for KernelSU-Next (`com.rifsxd.ksunext`) manager builds
+`3.4.2 (uapi: 5)` on `android14-6.1`. They are published together with
+`kernelsu/patches/KernelSU-Next-v3.4.2-samsung-kdp-rkp-defex.patch` and must
+not be mixed with KernelSU v3.2.5 or SukiSU Nova artifacts.
+
+- Module vermagic: `6.1.162-android14-11-abX820XXSBEZK3 SMP preempt mod_unload modversions aarch64`
+- Module size: 560800 bytes
+- Module SHA-256: `b4d2218f4efbb43d801ced624e5cd9175fc9407459ebd8ac8b974db5c0595154`
+- `ksud` size: 4302432 bytes
+- `ksud` SHA-256: `ee69f38d5c5dc352b6147d2f183facbdb8757d18608364d4e8bd1533238311ae`
+- Patch SHA-256: `7ed06e52bbb419088efe53e27a4ac36bda36c1466c48f93d1846433b41eac9b3`
+
+Load with `late-load --allow-shell --package-name com.rifsxd.ksunext` (no
+`--ephemeral` flag).
+
+**Important build parameters**: KernelSU-Next built without
+`KSU_MANAGER_PACKAGE` is *unpinned*: after loading, the module walks all of
+`/data/app` looking for a manager APK and wedges/panics on Samsung devices
+with many installed apps. Always pass `KSU_MANAGER_PACKAGE=com.rifsxd.ksunext`
+to `make` so the manager lookup is restricted to that package's APK
+directory, alongside the four `CONFIG_KSU_SAMSUNG_*` flags.
+
+Rebuild from a clean KernelSU-Next `v3.4.2` checkout (with full git tags
+available so Kbuild derives version `33355` from `git rev-list --count HEAD`):
+
+1. Apply `kernelsu/patches/KernelSU-Next-v3.4.2-samsung-kdp-rkp-defex.patch`
+   with `git apply` at the repository root.
+2. In `ghcr.io/ylarod/ddk-min:android14-6.1-20260313`, set `UTS_RELEASE` /
+   `kernel.release` to `6.1.162-android14-11-abX820XXSBEZK3` and run (if
+   building from a git worktree inside Docker, mount `.git` into the
+   container so `git describe` works and `KSU_VERSION` is `33355`, not `1`):
+
+   ```bash
+   cd kernel
+   make KDIR=/opt/ddk/kdir/android14-6.1 CONFIG_KSU=m \
+     CONFIG_KSU_SAMSUNG_KDP=y CONFIG_KSU_SAMSUNG_RKP=y \
+     CONFIG_KSU_SAMSUNG_DEFEX=y CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT=y \
+     KSU_MANAGER_PACKAGE=com.rifsxd.ksunext \
+     CC=clang -j$(nproc)
+   llvm-strip -d kernelsu.ko
+   cd ..
+   cp kernel/kernelsu.ko userspace/ksud/bin/aarch64/android14-6.1_kernelsu.ko
+   ```
+
+   Verify `strings kernel/kernelsu.ko` shows `version 33355, package name
+   com.rifsxd.ksunext` and `modinfo -F vermagic` matches the target release.
+3. Build `ksud` with Android NDK r27c for `aarch64-linux-android` (Rust linker
+   `aarch64-linux-android30-clang`, page size `16384`), using
+   `cargo build --release --target aarch64-linux-android --manifest-path userspace/ksud/Cargo.toml`
+   with `LIBCLANG_PATH` pointing to the host LLVM lib directory.
