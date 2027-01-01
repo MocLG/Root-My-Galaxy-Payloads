@@ -8,6 +8,7 @@ between KMIs.
 
 | File | Target | KMI | Purpose |
 | --- | --- | --- | --- |
+| `SM-X820` (`X820XXSBEZK3`, `gts10pwifi`, SukiSU Nova 3.0.0, device-tested) | `android14-6.1` (`6.1.162-android14-11-abX820XXSBEZK3`) | SukiSU Nova late-load pair with no `--ephemeral` flag and manager package `com.sukisu.nova` baked in; embedded `.ko` must be the paired Nova KDP build below. Rebuild steps are in [SukiSU Nova 3.0.0](#sukisu-nova-30) |
 | `android15-6.6_kernelsu-s25u-kdp.ko` | `SM-S938N`, `S938NKSUACZF1` | `android15-6.6` | Standalone reference module from the previously deployed S25U build |
 | `ksud-s25u-kdp` | `SM-S938N`, `S938NKSUACZF1` | `android15-6.6` | Late-load binary embedding the 6.6 module |
 | `android15-6.6_kernelsu-A566EXXSCCZG6-kdp.ko` | `SM-A566E`, `A566EXXSCCZG6` | `android15-6.6` | Exact A56 module with target `vermagic`, audited for manual relocation; live text patching disabled for Exynos EL2 |
@@ -385,3 +386,114 @@ Copy the stripped KO to
 `userspace/ksud/bin/aarch64/android12-5.10_kernelsu.ko`, force `ksud` to
 recompile after the asset changes, and publish the KO and late-load binary as
 one versioned pair.
+
+## SukiSU Nova 3.0.0
+
+`kernelsu/ksud-gts10pwifi-X820XXSBEZK3-nova-kdp` and
+`kernelsu/android14-6.1_kernelsu-gts10pwifi-X820XXSBEZK3-nova-kdp.ko` form one
+matched, device-tested pair for SukiSU Nova (`com.sukisu.nova`) manager builds
+`3.0.0 (uapi: 6)`. They are published together with
+`kernelsu/patches/SukiSU-Nova-v3.0.0-samsung-kdp-rkp-defex.patch`, and must not
+be mixed with KernelSU v3.2.5 or KernelSU-Next artifacts.
+
+- Module vermagic: `6.1.162-android14-11-abX820XXSBEZK3 SMP preempt mod_unload modversions aarch64`
+- Module size: 681392 bytes
+- Module SHA-256: `3edfa6c152f72eb28a4077a903f4634d1d677a26fb853208fa51e1e4e7ac34fe`
+- `ksud` size: 6372784 bytes
+- `ksud` SHA-256: `0a7e4d8619932fcd55ff7d55d250f687df100ff8bff39359d357f0a528d94239`
+- Patch SHA-256: `02461b4247a2f1375edf3ebe5af8b438405f640638ede46993d859ceb667ee68`
+
+The patch is based on the SukiSU Nova `v3.0.0` tag and ports the repository's
+Samsung KDP/RKP/DEFEX late-load support (including `stage_daemon_from` into
+`/data/adb/ksud`, which consumes `/data/local/tmp/.ksud-stage`). It carries no
+`--ephemeral` flag; load it with `late-load --allow-shell --package-name com.sukisu.nova`
+from a global mount namespace.
+
+The patch also removes the late-load-only built-in Zygisk
+`apply_sepolicy`/`bootstrap`/`rearm` calls from
+`userspace/ksud/src/late_load.rs`, so `late-load` never starts the Zygisk
+monitor to ptrace a running zygote (which can crash-loop surfaceflinger/zygote
+on Samsung targets). Built-in Zygisk still starts through the standard
+cold-zygote path on normal boot, or after one `ksud soft-reboot` (userspace
+only, no kernel reboot), controlled by the existing `.builtin_zygisk` flag.
+
+Rebuild from a clean SukiSU Nova `v3.0.0` checkout:
+
+1. Apply `kernelsu/patches/SukiSU-Nova-v3.0.0-samsung-kdp-rkp-defex.patch` with
+   `git apply` at the repository root.
+2. In `ghcr.io/ylarod/ddk-min:android14-6.1-20260313` (or the matching Android
+   14 `android14-6.1` DDK), set `UTS_RELEASE` / `kernel.release` to
+   `6.1.162-android14-11-abX820XXSBEZK3` and run:
+
+   ```bash
+   cd kernel
+   make KDIR=/opt/ddk/kdir/android14-6.1 CONFIG_KSU=m \
+     CONFIG_KSU_SAMSUNG_KDP=y CONFIG_KSU_SAMSUNG_RKP=y \
+     CONFIG_KSU_SAMSUNG_DEFEX=y CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT=y \
+     CC=clang -j$(nproc)
+   llvm-strip -d kernelsu.ko
+   cd ..
+   cp kernel/kernelsu.ko userspace/ksud/bin/aarch64/android14-6.1_kernelsu.ko
+   ```
+
+   Verify `modinfo -F vermagic` matches the target release and `check_symbol`
+   passes.
+3. Build `ksud` with Android NDK r27c for `aarch64-linux-android` (Rust linker
+   `aarch64-linux-android30-clang`, page size `16384`), using the standard
+   `cargo build --release --target aarch64-linux-android -p ksud` with
+   `LIBCLANG_PATH` pointing to the host LLVM lib directory.
+
+## KernelSU-Next 3.4.2
+
+`kernelsu/ksud-gts10pwifi-X820XXSBEZK3-next-kdp` and
+`kernelsu/android14-6.1_kernelsu-gts10pwifi-X820XXSBEZK3-next-kdp.ko` form one
+matched pair for KernelSU-Next (`com.rifsxd.ksunext`) manager builds
+`3.4.2 (uapi: 5)` on `android14-6.1`. They are published together with
+`kernelsu/patches/KernelSU-Next-v3.4.2-samsung-kdp-rkp-defex.patch` and must
+not be mixed with KernelSU v3.2.5 or SukiSU Nova artifacts.
+
+- Module vermagic: `6.1.162-android14-11-abX820XXSBEZK3 SMP preempt mod_unload modversions aarch64`
+- Module size: 560800 bytes
+- Module SHA-256: `b4d2218f4efbb43d801ced624e5cd9175fc9407459ebd8ac8b974db5c0595154`
+- `ksud` size: 4302432 bytes
+- `ksud` SHA-256: `ee69f38d5c5dc352b6147d2f183facbdb8757d18608364d4e8bd1533238311ae`
+- Patch SHA-256: `7ed06e52bbb419088efe53e27a4ac36bda36c1466c48f93d1846433b41eac9b3`
+
+Load with `late-load --allow-shell --package-name com.rifsxd.ksunext` (no
+`--ephemeral` flag).
+
+**Important build parameters**: KernelSU-Next built without
+`KSU_MANAGER_PACKAGE` is *unpinned*: after loading, the module walks all of
+`/data/app` looking for a manager APK and wedges/panics on Samsung devices
+with many installed apps. Always pass `KSU_MANAGER_PACKAGE=com.rifsxd.ksunext`
+to `make` so the manager lookup is restricted to that package's APK
+directory, alongside the four `CONFIG_KSU_SAMSUNG_*` flags.
+
+Rebuild from a clean KernelSU-Next `v3.4.2` checkout (with full git tags
+available so Kbuild derives version `33355` from `git rev-list --count HEAD`):
+
+1. Apply `kernelsu/patches/KernelSU-Next-v3.4.2-samsung-kdp-rkp-defex.patch`
+   with `git apply` at the repository root.
+2. In `ghcr.io/ylarod/ddk-min:android14-6.1-20260313`, set `UTS_RELEASE` /
+   `kernel.release` to `6.1.162-android14-11-abX820XXSBEZK3` and run (if
+   building from a git worktree inside Docker, mount `.git` into the
+   container so `git describe` works and `KSU_VERSION` is `33355`, not `1`):
+
+   ```bash
+   cd kernel
+   make KDIR=/opt/ddk/kdir/android14-6.1 CONFIG_KSU=m \
+     CONFIG_KSU_SAMSUNG_KDP=y CONFIG_KSU_SAMSUNG_RKP=y \
+     CONFIG_KSU_SAMSUNG_DEFEX=y CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT=y \
+     KSU_MANAGER_PACKAGE=com.rifsxd.ksunext \
+     CC=clang -j$(nproc)
+   llvm-strip -d kernelsu.ko
+   cd ..
+   cp kernel/kernelsu.ko userspace/ksud/bin/aarch64/android14-6.1_kernelsu.ko
+   ```
+
+   Verify `strings kernel/kernelsu.ko` shows `version 33355, package name
+   com.rifsxd.ksunext` and `modinfo -F vermagic` matches the target release.
+3. Build `ksud` with Android NDK r27c for `aarch64-linux-android` (Rust linker
+   `aarch64-linux-android30-clang`, page size `16384`), using
+   `cargo build --release --target aarch64-linux-android --manifest-path userspace/ksud/Cargo.toml`
+   with `LIBCLANG_PATH` pointing to the host LLVM lib directory.
