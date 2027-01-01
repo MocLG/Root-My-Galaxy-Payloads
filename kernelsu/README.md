@@ -397,18 +397,18 @@ matched, device-tested pair for SukiSU Nova (`com.sukisu.nova`) manager builds
 be mixed with KernelSU v3.2.5 or KernelSU-Next artifacts.
 
 - Module vermagic: `6.1.162-android14-11-abX820XXSBEZK3 SMP preempt mod_unload modversions aarch64`
-- Module size: 681280 bytes
-- Module SHA-256: `29ac8eda65e430fcf14aaa1493c1f8779122426dfd2f88dda3cb7372343de485`
-- `ksud` size: 6373328 bytes
-- `ksud` SHA-256: `4ba5d04cc79695901df6f5e09ec850f075d7a8fa7dcb48dad48b36bf6110fc25`
-- Patch SHA-256: `b7eb4bf241d2df98375fafe8180370bf7ca6678b5f7ecf3dcc592f58d89d1b10`
+- Module size: 681392 bytes
+- Module SHA-256: `3edfa6c152f72eb28a4077a903f4634d1d677a26fb853208fa51e1e4e7ac34fe`
+- `ksud` size: 6373296 bytes
+- `ksud` SHA-256: `33bf3a324b043c60f6b7deaa71dec7c14e6fd47a2dad385a809d7b6c5a1e36db`
+- Patch SHA-256: `3e2ae1092e636698115d6b15f8d9b6fe0e75c02a57475865d3eab3ceffa37bb8`
 
 The patch is based on the SukiSU Nova `v3.0.0` tag and ports the repository's
 Samsung KDP/RKP/DEFEX late-load support (including `stage_daemon_from` into
 `/data/adb/ksud`, which consumes `/data/local/tmp/.ksud-stage`). It carries no
 `--ephemeral` flag; load it with `late-load --allow-shell --package-name com.sukisu.nova`
 from a global mount namespace so Nova's built-in Zygisk bootstrap runs in the
-normal mount namespace.
+normal mount namespace. For built-in Zygisk to inject via the stable cold-zygote path after a late load, run `ksud soft-reboot` once (it restarts userspace only, not the kernel).
 
 Rebuild from a clean SukiSU Nova `v3.0.0` checkout:
 

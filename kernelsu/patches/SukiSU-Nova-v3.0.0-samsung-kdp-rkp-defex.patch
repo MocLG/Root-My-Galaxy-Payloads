@@ -1,5 +1,5 @@
 diff --git a/kernel/Kbuild b/kernel/Kbuild
-index 12fe07af..fce09f82 100644
+index 12fe07af..4668af47 100644
 --- a/kernel/Kbuild
 +++ b/kernel/Kbuild
 @@ -1,4 +1,6 @@
@@ -45,15 +45,6 @@ index 12fe07af..fce09f82 100644
  
  # preinit runner: a static nolibc binary embedded into kernelsu, see preinit/.
  # It is built against the installed UAPI headers of the target kernel
-@@ -200,7 +215,7 @@ GITHUB_API_BASE  := https://api.github.com/repos/$(REPO_OWNER)/$(REPO_NAME)
- KSU_GITHUB_VER   := $(shell $(CURL_BIN) -s "$(GITHUB_API_BASE)/releases/latest" 2>/dev/null | grep '"tag_name":' | sed -E 's/.*"v?([^"]+)".*/\1/')
- GITHUB_COMMITS   := $(shell $(CURL_BIN) -sI "$(GITHUB_API_BASE)/commits?sha=$(REPO_BRANCH)&per_page=1" 2>/dev/null | grep -i "link:" | sed -n 's/.*page=\([0-9]*\)>; rel="last".*/\1/p')
- LOCAL_COUNT     := $(if $(GITHUB_COMMITS),$(GITHUB_COMMITS),$(git_commit_count))
--KSU_VERSION     := $(if $(LOCAL_COUNT),$(shell expr $(VERSION_BASE) + $(LOCAL_COUNT) - $(VERSION_OFFSET)),$(VERSION_BASE))
-+KSU_VERSION     := 30000
- VERSION_TAG     := $(or $(KSU_GITHUB_VER),$(git_latest_tag),3.0.0)
- KSU_VERSION_FULL := $(if $(call git_short_sha),v$(VERSION_TAG)-$(call git_short_sha)@$(call git_branch),v$(VERSION_TAG)-$(REPO_NAME)-unknown@unknown)
- $(info -- $(REPO_NAME) version: $(KSU_VERSION) [$(KSU_VERSION_FULL)])
 diff --git a/kernel/compat/samsung_defex.c b/kernel/compat/samsung_defex.c
 new file mode 100644
 index 00000000..bd384dc8
@@ -383,19 +374,18 @@ index 00000000..b882f099
 +#endif
 +}
 diff --git a/kernel/core/init.c b/kernel/core/init.c
-index 29b4438f..dccd37cb 100644
+index 29b4438f..0acaffe9 100644
 --- a/kernel/core/init.c
 +++ b/kernel/core/init.c
-@@ -8,6 +8,8 @@
+@@ -8,6 +8,7 @@
  #include <linux/moduleparam.h>
  
  #include "policy/allowlist.h"
 +#include "ksu_samsung_kdp.h"
-+#include "ksu_samsung_kdp.h"
  #include "policy/app_profile.h"
  #include "policy/feature.h"
  #include "klog.h" // IWYU pragma: keep
-@@ -30,6 +32,7 @@
+@@ -30,6 +31,7 @@
  #include "feature/shell_su_adb_only.h"
  #include "feature/module_blacklist.h"
  #include "infra/symbol_resolver.h"
@@ -403,7 +393,7 @@ index 29b4438f..dccd37cb 100644
  #include "preinit/preinit.h"
  #include "extension/extension.h"
  
-@@ -140,18 +143,34 @@ int __init kernelsu_init(void)
+@@ -140,18 +142,34 @@ int __init kernelsu_init(void)
          pr_alert("shell is allowed at init!");
      }
  
@@ -441,7 +431,7 @@ index 29b4438f..dccd37cb 100644
          ksu_cred = NULL;
          return ret;
      }
-@@ -263,7 +282,9 @@ void __exit kernelsu_exit(void)
+@@ -263,7 +281,9 @@ void __exit kernelsu_exit(void)
      ksu_module_blacklist_exit();
      ksu_extension_exit();
  
