@@ -407,8 +407,15 @@ The patch is based on the SukiSU Nova `v3.0.0` tag and ports the repository's
 Samsung KDP/RKP/DEFEX late-load support (including `stage_daemon_from` into
 `/data/adb/ksud`, which consumes `/data/local/tmp/.ksud-stage`). It carries no
 `--ephemeral` flag; load it with `late-load --allow-shell --package-name com.sukisu.nova`
-from a global mount namespace so Nova's built-in Zygisk bootstrap runs in the
-normal mount namespace. The patch also removes the late-load-only built-in Zygisk bootstrap/rearm calls from `userspace/ksud/src/late_load.rs`: For built-in Zygisk to inject via the stable cold-zygote path after a late load, run `ksud soft-reboot` once (it restarts userspace only, not the kernel).
+from a global mount namespace.
+
+The patch also removes the late-load-only built-in Zygisk
+`apply_sepolicy`/`bootstrap`/`rearm` calls from
+`userspace/ksud/src/late_load.rs`, so `late-load` never starts the Zygisk
+monitor to ptrace a running zygote (which can crash-loop surfaceflinger/zygote
+on Samsung targets). Built-in Zygisk still starts through the standard
+cold-zygote path on normal boot, or after one `ksud soft-reboot` (userspace
+only, no kernel reboot), controlled by the existing `.builtin_zygisk` flag.
 
 Rebuild from a clean SukiSU Nova `v3.0.0` checkout:
 
