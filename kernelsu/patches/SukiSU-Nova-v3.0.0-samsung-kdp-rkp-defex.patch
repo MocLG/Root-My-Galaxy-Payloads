@@ -1005,7 +1005,7 @@ index 01f13a2f..dbdc297d 100644
  
  void __init ksu_app_profile_init(void)
 diff --git a/userspace/ksud/src/late_load.rs b/userspace/ksud/src/late_load.rs
-index 19d5b65d..980d02f6 100644
+index 19d5b65d..d3e3da81 100644
 --- a/userspace/ksud/src/late_load.rs
 +++ b/userspace/ksud/src/late_load.rs
 @@ -1,7 +1,7 @@
@@ -1048,7 +1048,30 @@ index 19d5b65d..980d02f6 100644
  
      crate::hot_install::clean_trash();
  
-@@ -180,18 +183,5 @@ pub fn run(
+@@ -149,12 +152,6 @@ pub fn run(
+     }
+ 
+     // 8. Execute late-load stage scripts with a shared boot deadline
+-    if let Err(e) = crate::builtin_zygisk::apply_sepolicy() {
+-        warn!("late-load: apply builtin zygisk sepolicy failed: {e}");
+-    }
+-    if let Err(e) = crate::builtin_zygisk::bootstrap() {
+-        warn!("late-load: bootstrap builtin zygisk failed: {e}");
+-    }
+     let wait = ScriptWait::Until(Instant::now() + defs::BOOT_STAGE_TIMEOUT);
+     init_event::run_stage("late-load", wait);
+ 
+@@ -170,9 +167,6 @@ pub fn run(
+ 
+     // 11. Execute post-mount stage scripts using the same deadline
+     init_event::run_stage("post-mount", wait);
+-    if let Err(e) = crate::builtin_zygisk::rearm() {
+-        warn!("late-load: rearm builtin zygisk failed: {e}");
+-    }
+ 
+     // 12. Execute service stage scripts (non-blocking)
+     init_event::run_stage("service", ScriptWait::NoWait);
+@@ -180,18 +174,5 @@ pub fn run(
      // 13. Execute boot-completed stage scripts (non-blocking)
      init_event::run_stage("boot-completed", ScriptWait::NoWait);
  

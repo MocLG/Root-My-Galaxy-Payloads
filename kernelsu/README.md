@@ -399,16 +399,16 @@ be mixed with KernelSU v3.2.5 or KernelSU-Next artifacts.
 - Module vermagic: `6.1.162-android14-11-abX820XXSBEZK3 SMP preempt mod_unload modversions aarch64`
 - Module size: 681392 bytes
 - Module SHA-256: `3edfa6c152f72eb28a4077a903f4634d1d677a26fb853208fa51e1e4e7ac34fe`
-- `ksud` size: 6373296 bytes
-- `ksud` SHA-256: `33bf3a324b043c60f6b7deaa71dec7c14e6fd47a2dad385a809d7b6c5a1e36db`
-- Patch SHA-256: `3e2ae1092e636698115d6b15f8d9b6fe0e75c02a57475865d3eab3ceffa37bb8`
+- `ksud` size: 6372784 bytes
+- `ksud` SHA-256: `0a7e4d8619932fcd55ff7d55d250f687df100ff8bff39359d357f0a528d94239`
+- Patch SHA-256: `02461b4247a2f1375edf3ebe5af8b438405f640638ede46993d859ceb667ee68`
 
 The patch is based on the SukiSU Nova `v3.0.0` tag and ports the repository's
 Samsung KDP/RKP/DEFEX late-load support (including `stage_daemon_from` into
 `/data/adb/ksud`, which consumes `/data/local/tmp/.ksud-stage`). It carries no
 `--ephemeral` flag; load it with `late-load --allow-shell --package-name com.sukisu.nova`
 from a global mount namespace so Nova's built-in Zygisk bootstrap runs in the
-normal mount namespace. For built-in Zygisk to inject via the stable cold-zygote path after a late load, run `ksud soft-reboot` once (it restarts userspace only, not the kernel).
+normal mount namespace. The patch also removes the late-load-only built-in Zygisk bootstrap/rearm calls from `userspace/ksud/src/late_load.rs`: For built-in Zygisk to inject via the stable cold-zygote path after a late load, run `ksud soft-reboot` once (it restarts userspace only, not the kernel).
 
 Rebuild from a clean SukiSU Nova `v3.0.0` checkout:
 
